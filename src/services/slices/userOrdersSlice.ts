@@ -20,7 +20,7 @@ export const fetchUserOrders = createAsyncThunk(
     try {
       const orders = await getOrdersApi();
       return orders;
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(error.message || 'Ошибка загрузки');
     }
   }

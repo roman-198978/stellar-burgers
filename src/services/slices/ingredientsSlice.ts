@@ -20,7 +20,7 @@ export const fetchIngredients = createAsyncThunk(
     try {
       const ingredients = await getIngredientsApi();
       return ingredients;
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
         error.message || 'Не удалось загрузить ингредиенты'
       );

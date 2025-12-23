@@ -32,57 +32,23 @@ export const userUpdate = createAsyncThunk('user/update', updateUserApi);
 export const checkUserAuth = createAsyncThunk(
   'user/checkAuth',
   async (_, { dispatch }) => {
-    try {
-      const accessToken = getCookie('accessToken');
+    const accessToken = getCookie('accessToken');
 
-      if (!accessToken) {
-        return null;
-      }
+    if (!accessToken) {
+      return null;
+    }
 
-      const response = await getUserApi();
+    const response = await getUserApi();
 
-      if (!response.success) {
-        deleteCookie('accessToken');
-        deleteCookie('refreshToken');
-        return null;
-      }
-
-      return response.user;
-    } catch (error) {
-      console.error('Auth check failed:', error);
+    if (!response.success) {
       deleteCookie('accessToken');
       deleteCookie('refreshToken');
       return null;
     }
+
+    return response.user;
   }
 );
-
-const handleAuthFulfilled = (
-  state: UserState,
-  action: PayloadAction<{
-    success: boolean;
-    user: TUser;
-    accessToken: string;
-    refreshToken: string;
-  }>
-) => {
-  state.isLoading = false;
-  if (action.payload.success) {
-    state.user = action.payload.user;
-    setCookie('accessToken', action.payload.accessToken);
-    localStorage.setItem('refreshToken', action.payload.refreshToken);
-  }
-};
-
-const handleUserFulfilled = (
-  state: UserState,
-  action: PayloadAction<{ success: boolean; user: TUser }>
-) => {
-  state.isLoading = false;
-  if (action.payload.success) {
-    state.user = action.payload.user;
-  }
-};
 
 const userSlice = createSlice({
   name: 'user',
@@ -99,22 +65,12 @@ const userSlice = createSlice({
     }
   },
   extraReducers: (builder) => {
-    const handlePending = (state: UserState) => {
-      state.isLoading = true;
-      state.error = null;
-    };
-
-    const handleRejected = (
-      state: UserState,
-      action: any,
-      defaultMessage: string
-    ) => {
-      state.isLoading = false;
-      state.error = action.error.message || defaultMessage;
-    };
-
     builder
-      .addCase(checkUserAuth.pending, handlePending)
+      // checkUserAuth
+      .addCase(checkUserAuth.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(checkUserAuth.fulfilled, (state, action) => {
         state.isLoading = false;
         state.isAuthChecked = true;
@@ -126,31 +82,63 @@ const userSlice = createSlice({
         state.user = null;
       })
 
-      .addCase(userLogin.pending, handlePending)
+      // userLogin
+      .addCase(userLogin.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(userLogin.fulfilled, (state, action) => {
-        handleAuthFulfilled(state, action);
+        state.isLoading = false;
+        if (action.payload.success) {
+          state.user = action.payload.user;
+          setCookie('accessToken', action.payload.accessToken);
+          localStorage.setItem('refreshToken', action.payload.refreshToken);
+        }
       })
       .addCase(userLogin.rejected, (state, action) => {
-        handleRejected(state, action, 'Ошибка входа');
+        state.isLoading = false;
+        state.error = action.error.message || 'Ошибка входа';
       })
 
-      .addCase(userRegister.pending, handlePending)
+      // userRegister
+      .addCase(userRegister.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(userRegister.fulfilled, (state, action) => {
-        handleAuthFulfilled(state, action);
+        state.isLoading = false;
+        if (action.payload.success) {
+          state.user = action.payload.user;
+          setCookie('accessToken', action.payload.accessToken);
+          localStorage.setItem('refreshToken', action.payload.refreshToken);
+        }
       })
       .addCase(userRegister.rejected, (state, action) => {
-        handleRejected(state, action, 'Ошибка регистрации');
+        state.isLoading = false;
+        state.error = action.error.message || 'Ошибка регистрации';
       })
 
-      .addCase(userUpdate.pending, handlePending)
+      // userUpdate
+      .addCase(userUpdate.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(userUpdate.fulfilled, (state, action) => {
-        handleUserFulfilled(state, action);
+        state.isLoading = false;
+        if (action.payload.success) {
+          state.user = action.payload.user;
+        }
       })
       .addCase(userUpdate.rejected, (state, action) => {
-        handleRejected(state, action, 'Ошибка обновления');
+        state.isLoading = false;
+        state.error = action.error.message || 'Ошибка обновления';
       })
 
-      .addCase(userLogout.pending, handlePending)
+      // userLogout
+      .addCase(userLogout.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(userLogout.fulfilled, (state) => {
         state.isLoading = false;
         state.user = null;
@@ -160,15 +148,25 @@ const userSlice = createSlice({
         localStorage.removeItem('refreshToken');
       })
       .addCase(userLogout.rejected, (state, action) => {
-        handleRejected(state, action, 'Ошибка выхода');
+        state.isLoading = false;
+        state.error = action.error.message || 'Ошибка выхода';
       })
 
-      .addCase(getUser.pending, handlePending)
+      // getUser
+      .addCase(getUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(getUser.fulfilled, (state, action) => {
-        handleUserFulfilled(state, action);
+        state.isLoading = false;
+        if (action.payload.success) {
+          state.user = action.payload.user;
+        }
       })
       .addCase(getUser.rejected, (state, action) => {
-        handleRejected(state, action, 'Не удалось получить пользователя');
+        state.isLoading = false;
+        state.error =
+          action.error.message || 'Не удалось получить пользователя';
       });
   }
 });

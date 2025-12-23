@@ -24,7 +24,7 @@ export const ResetPassword: FC = () => {
       } else {
         setErrorText('Ошибка при сбросе пароля');
       }
-    } catch (error: any) {
+    } catch (error) {
       setErrorText(error.message || 'Ошибка при сбросе пароля');
     } finally {
       setIsLoading(false);

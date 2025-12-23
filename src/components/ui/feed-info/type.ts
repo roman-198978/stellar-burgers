@@ -1,5 +1,11 @@
 export type FeedInfoUIProps = {
-  feed: any;
+  feed: {
+    total: number;
+    totalToday: number;
+    orders?: unknown[];
+    isLoading?: boolean;
+    error?: string | null; 
+  };
   readyOrders: number[];
   pendingOrders: number[];
 };

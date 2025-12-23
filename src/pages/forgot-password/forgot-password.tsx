@@ -24,7 +24,7 @@ export const ForgotPassword: FC = () => {
       } else {
         setErrorText('Ошибка при восстановлении пароля');
       }
-    } catch (error: any) {
+    } catch (error) {
       setErrorText(error.message || 'Ошибка при восстановлении пароля');
     } finally {
       setIsLoading(false);
