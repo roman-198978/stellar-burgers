@@ -22,16 +22,12 @@ export const ProfileOrders: FC = () => {
     }
   }, [dispatch, user, isAuthChecked, navigate]);
 
-  if (!isAuthChecked) {
+  if (!isAuthChecked || isLoading) {
     return <Preloader />;
   }
 
   if (!user) {
     return null;
-  }
-
-  if (isLoading) {
-    return <Preloader />;
   }
 
   if (error) {
@@ -42,13 +38,5 @@ export const ProfileOrders: FC = () => {
     );
   }
 
-  if (!orders || orders.length === 0) {
-    return (
-      <div className='text text_type_main-default mt-20'>
-        У вас пока нет заказов
-      </div>
-    );
-  }
-
-  return <ProfileOrdersUI orders={orders} />;
+  return <ProfileOrdersUI orders={orders || []} />;
 };
