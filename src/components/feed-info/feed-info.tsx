@@ -1,7 +1,8 @@
-import { FC } from 'react';
-
-import { TOrder } from '@utils-types';
+import { FC, useMemo } from 'react';
+import { TOrdersData } from '@utils-types';
 import { FeedInfoUI } from '../ui/feed-info';
+import { useSelector } from '../../services/store';
+import { TOrder } from '@utils-types';
 
 const getOrders = (orders: TOrder[], status: string): number[] =>
   orders
@@ -10,13 +11,24 @@ const getOrders = (orders: TOrder[], status: string): number[] =>
     .slice(0, 20);
 
 export const FeedInfo: FC = () => {
-  /** TODO: взять переменные из стора */
-  const orders: TOrder[] = [];
-  const feed = {};
+  const {
+    orders = [],
+    total = 0,
+    totalToday = 0
+  } = useSelector((state) => state.feed);
 
-  const readyOrders = getOrders(orders, 'done');
+  const readyOrders = useMemo(() => getOrders(orders, 'done'), [orders]);
 
-  const pendingOrders = getOrders(orders, 'pending');
+  const pendingOrders = useMemo(() => getOrders(orders, 'pending'), [orders]);
+
+  const feed = useMemo(
+    (): TOrdersData => ({
+      orders,
+      total,
+      totalToday
+    }),
+    [orders, total, totalToday]
+  );
 
   return (
     <FeedInfoUI
